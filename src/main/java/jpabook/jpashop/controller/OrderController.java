@@ -51,8 +51,9 @@ public class OrderController {
         return "order/orderList";
     }
 
-    @GetMapping("/orders/{orderId}/cancel")
+    @PostMapping("/orders/{orderId}/cancel")
     public String cancel(@PathVariable("orderId") Long orderId, Model model) {
-
+        orderService.cancelOrder(orderId);
+        return "redirect:/orders";
     }
 }
