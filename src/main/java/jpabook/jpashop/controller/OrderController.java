@@ -52,7 +52,7 @@ public class OrderController {
     }
 
     @PostMapping("/orders/{orderId}/cancel")
-    public String cancel(@PathVariable("orderId") Long orderId, Model model) {
+    public String cancelOrder(@PathVariable("orderId") Long orderId, Model model) {
         orderService.cancelOrder(orderId);
         return "redirect:/orders";
     }
