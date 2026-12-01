@@ -8,7 +8,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: none #create 로 하면 매번 초기화 none은 계속 사용 가능
+      ddl-auto: create #create 로 하면 매번 초기화 none은 계속 사용 가능
     properties:
       hibernate:
 #        show_sql: true
