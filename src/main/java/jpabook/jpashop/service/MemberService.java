@@ -41,4 +41,11 @@ public class MemberService {
     public Member findOne(Long memberId) {
         return memberRepository.findOne(memberId);
     }
+
+    @Transactional
+    public void update(Long id, String name) { // 여기서 리턴 타입을 Member로 해도 되지만 영속성 컨텍스트가 끊긴 상태로 전달이 되기 때문에, void로 두거나 id 정도만 리턴함.
+        Member member = memberRepository.findOne(id);
+        member.setName(name); //이렇게 하면 트랜잭션이 끝나고 커밋 되는 시점에서 변경 감지. 영속성 컨텍스트에 의해서 변경 감지 후 끝날때 AOP에 의해 반영됨.
+
+    }
 }
