@@ -35,14 +35,21 @@ public class OrderSimpoleApiController {
 
     @GetMapping("/api/v2/simple-orders")
     public List<SimpleOrderDto> ordersV2() {
-//        List<Order> orders = orderRepository.findAllByString(new OrderSearch());
-//        List<SimpleOrderDto> result = orders.stream()
-//                .map(o -> new SimpleOrderDto(o))
-//                .collect(Collectors.toList());
-//        return result;
-        return orderRepository.findAllByString(new OrderSearch()).stream()
-                .map(SimpleOrderDto::new)
+        //ORDER 2개 --> 각각 오더에 대한 루프를 돈다. 그리고 각 객체 필드에서 레이지로딩 초기화가 있을때 마다 추가 쿼리 전송.
+        //이 경우에서는 name->member, address->delivery이런식으로 각 주문마다 레이지로딩이 두번씩 발생.
+        // -> 결과적으로 ORDER가 2개인경우 조회가 5번의 쿼리가 날아가는 문제가 발생함. 만약 주문이 10, 100개 늘어나면 부하가 심해짐.
+        //N + 1 -> 1 + 회원 N + 배송 N : 1 + N + N번 실행된다.
+        //만약 EAGER로 해결하려 한다면 양방향인 경우 예측이 안되는 문제 발생. -> 필요하다면 fetch join으로 튜닝해야함.
+        List<Order> orders = orderRepository.findAllByString(new OrderSearch());
+
+        List<SimpleOrderDto> result = orders.stream()
+                .map(o -> new SimpleOrderDto(o))
                 .collect(Collectors.toList());
+
+        return result;
+//        return orderRepository.findAllByString(new OrderSearch()).stream()
+//                .map(SimpleOrderDto::new)
+//                .collect(Collectors.toList());
     }
 
     @Data
@@ -55,10 +62,10 @@ public class OrderSimpoleApiController {
 
         public SimpleOrderDto(Order order) {
             orderId = order.getId();
-            name = order.getMember().getName();
+            name = order.getMember().getName(); //LAZY 초기화
             orderDate = order.getOrderDate();
             orderStatus = order.getStatus();
-            address = order.getDelivery().getAddress();
+            address = order.getDelivery().getAddress(); //LAZY 초기화
         }
     }
 }
