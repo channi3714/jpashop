@@ -133,9 +133,19 @@ public class OrderRepository {
 
     public List<Order> findAllWithMemberDelivery() {  // 이렇게 fetch join을 하면 프록시 객체로 가져오는 것이 아닌 값을 실제로 다 채워서 가져옴.
         return em.createQuery(
-                "select o from Order o" +
-                " join fetch o.member m" +
-                " join fetch o.delivery d", Order.class)
+                        "select o from Order o" +
+                                " join fetch o.member m" +
+                                " join fetch o.delivery d", Order.class)
                 .getResultList();
+    }
+
+    public List<OrderSimpleQueryDto> findOrderDtos() { //위에 버전은 많은 api에서 재사용 가능하지만 이 버전은 필요한거만 가져오기 때문에 다른데서는 재사용이 힘듬. but 조금의 성능 최적화
+        return em.createQuery(
+                        "select new jpabook.jpashop.repository.OrderSimpleQueryDto(o.id, m.name, o.orderDate, o.status, d.address)" +
+                                " from Order o" +
+                                " join o.member m" +
+                                " join o.delivery d", OrderSimpleQueryDto.class)
+                .getResultList();
+
     }
 }
