@@ -139,13 +139,5 @@ public class OrderRepository {
                 .getResultList();
     }
 
-    public List<OrderSimpleQueryDto> findOrderDtos() { //위에 버전은 많은 api에서 재사용 가능하지만 이 버전은 필요한거만 가져오기 때문에 다른데서는 재사용이 힘듬. but 조금의 성능 최적화
-        return em.createQuery(
-                        "select new jpabook.jpashop.repository.OrderSimpleQueryDto(o.id, m.name, o.orderDate, o.status, d.address)" +
-                                " from Order o" +
-                                " join o.member m" +
-                                " join o.delivery d", OrderSimpleQueryDto.class)
-                .getResultList();
 
-    }
 }
