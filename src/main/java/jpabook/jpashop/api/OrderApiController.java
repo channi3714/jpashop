@@ -42,8 +42,17 @@ public class OrderApiController {
         이렇게 아이템 개수 따라서 쿼리가 끝없이 늘어남.
      */
     @GetMapping("/api/v2/orders")
-    public List<OrderDto>  OrdersV2() {
+    public List<OrderDto> OrdersV2() {
         List<Order> orders = orderRepository.findAllByString(new OrderSearch());
+        List<OrderDto> collect = orders.stream()
+                .map(OrderDto::new)
+                .collect(Collectors.toList());
+        return collect;
+    }
+
+    @GetMapping("/api/v3/orders")
+    public List<OrderDto> OrdersV3() {
+        List<Order> orders = orderRepository.findAllWithItem();
         List<OrderDto> collect = orders.stream()
                 .map(OrderDto::new)
                 .collect(Collectors.toList());
