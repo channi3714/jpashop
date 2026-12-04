@@ -147,6 +147,8 @@ public class OrderRepository {
                                 " join fetch o.delivery d" +
                                 " join fetch o.orderItems oi" +
                                 " join fetch oi.item i", Order.class)
+                .setFirstResult(1) // 페이징 기능 추가, setFirstResult(1).setMaxResults(100) -> 0을 버리고 1번째 100개 부터 가져옴.
+                .setMaxResults(100) // 하지만 실제 날아간 쿼리를 보면 limit 100, offset 1이런 내용이 추가가 안되어있음. -> how? , 1대다 조인을 하는 순간 조인의 기준 자체가 틀어져버림. 리미트 오프셋의 가준이 오더가 아니라 오더 아이템을 기준으로 페이징이 되어버림. 오더가 중간에서 데이터를 못맞춤. 그래서 하이버네이트가 그냥 메모리랙 워닝을 반환 해버림. -> 결론 1대다 페치 조인에서는 페이징을 하면 안된다. 일대다 페치조인이 되어버리는 순간 데이터가 뻥튀기 돼서 데이터베이스 상 페이징이 불가능해짐. 또한, 참고로 컬렉션 패치조인은 하나만 써야함. 두개 부터 경고가남. 이 두개 기준을 잘 기억해 놓을것.
                 .getResultList();
 
     }
