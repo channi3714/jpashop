@@ -50,9 +50,13 @@ public class OrderApiController {
         return collect;
     }
 
+    //이 버전으로 하면 쿼리가 한번 날아가는 것으로 끝남. 사실 컨트롤러 코드는 v2,v3는 거의 차이가 없음. 오더레포지토리의 메소드만 갈아끼우면 가능함. 이렇게 튜닝이 간단하게 끝나는 것이 가능해짐.
     @GetMapping("/api/v3/orders")
     public List<OrderDto> OrdersV3() {
         List<Order> orders = orderRepository.findAllWithItem();
+        for (Order order : orders) {
+            System.out.println("order ref = " + order + ", id = " + order.getId());
+        }
         List<OrderDto> collect = orders.stream()
                 .map(OrderDto::new)
                 .collect(Collectors.toList());

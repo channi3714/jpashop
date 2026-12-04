@@ -142,7 +142,7 @@ public class OrderRepository {
 
     public List<Order> findAllWithItem() {
         return em.createQuery(
-                        "select o from Order o" +
+                        "select distinct o from Order o" +  //distinct를 직접 sql에 넣을 때는 필드값이 다르면 중복 제거가 안되지만, 여기 jpql로 쿼리를 날릴때는 주문 자체에 대한 중복을 제거해주기 때문에 중복을 제거한 버전으로 반환한다.
                                 " join fetch o.member m" +
                                 " join fetch o.delivery d" +
                                 " join fetch o.orderItems oi" +
