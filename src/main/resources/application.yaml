@@ -13,6 +13,7 @@ spring:
       hibernate:
 #        show_sql: true
         format_sql: true
+        default_batch_fetch_size: 100
 
   application:
     name: jpashop
@@ -21,3 +22,5 @@ logging:
   level:
     org.hibernate.SQL: debug
 #    org.hibernate.type: trace
+#    org.hibernate.orm.jdbc.bind: trace #hibernate6 부터는 이거로
+    p6spy: info

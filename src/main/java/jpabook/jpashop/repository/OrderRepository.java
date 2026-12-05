@@ -140,7 +140,7 @@ public class OrderRepository {
     }
 
 
-    public List<Order> findAllWithItem() {
+    public List<Order> findAllWithItem() {  //Order를 기준으로 페이징 하고 싶지만, 다(N)인 OrderItem을 조인하면 OrderItem이 기준이 되어버리는 문제.
         return em.createQuery(
                         "select distinct o from Order o" +  //distinct를 직접 sql에 넣을 때는 필드값이 다르면 중복 제거가 안되지만, 여기 jpql로 쿼리를 날릴때는 주문 자체에 대한 중복을 제거해주기 때문에 중복을 제거한 버전으로 반환한다.
                                 " join fetch o.member m" +
@@ -151,5 +151,18 @@ public class OrderRepository {
                 .setMaxResults(100) // 하지만 실제 날아간 쿼리를 보면 limit 100, offset 1이런 내용이 추가가 안되어있음. -> how? , 1대다 조인을 하는 순간 조인의 기준 자체가 틀어져버림. 리미트 오프셋의 가준이 오더가 아니라 오더 아이템을 기준으로 페이징이 되어버림. 오더가 중간에서 데이터를 못맞춤. 그래서 하이버네이트가 그냥 메모리랙 워닝을 반환 해버림. -> 결론 1대다 페치 조인에서는 페이징을 하면 안된다. 일대다 페치조인이 되어버리는 순간 데이터가 뻥튀기 돼서 데이터베이스 상 페이징이 불가능해짐. 또한, 참고로 컬렉션 패치조인은 하나만 써야함. 두개 부터 경고가남. 이 두개 기준을 잘 기억해 놓을것.
                 .getResultList();
 
+    }
+    //yaml에서 jpa->properties->hibernate에 default_batch_fetch_size: 100 옵션 추가
+    // -> 관련된 것들 컬렉션 OrderItem과 Item들을 미리 인쿼리로 100개 날려서 가져옴. 100은 인쿼리를 한번에 가져올 배치 사이즈를 의미함.
+    //결론 일대다 컬렉션에서는 하이버네이트의 자체 최적화를 사용하자. V3에서 쿼리 한번이었지만 여기 3.1에서는 쿼리가 3번이 날아가긴함. 장단점이 있음
+    //V3는 쿼리는 한번이지만 디비에서 조회해보면 다 쪽을 기준으로 데이터가 뻥튀기가 되어버림. 하지만 V3.1은
+    public List<Order> findAllWithMemberDelivery(int offset, int limit) {
+        return em.createQuery(
+                        "select o from Order o" +
+                                " join fetch o.member m" +
+                                " join fetch o.delivery d", Order.class)
+                .setFirstResult(offset)
+                .setMaxResults(limit)
+                .getResultList();
     }
 }
